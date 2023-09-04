@@ -1,31 +1,19 @@
-
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
-from rest_framework.authtoken.models import Token
 from rest_framework.generics import RetrieveAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
-
+from rest_framework import filters
 from .models import Academico, Proyectos, Publicaciones
 from .serializer import (AcademicoResponseSerializer, AcademicoSerializer,
                          ProyectosSerializer, PublicacionesSerializer)
-
 # Create your views here.
-
-class GenerateTokenView(APIView):
-    def post(self, request, *args, **kwargs):
-        token, created = Token.objects.get_or_create(user=None)  
-        return Response({'token': token.key}, status=status.HTTP_201_CREATED)
-
-
 class AcademicoDetailView(RetrieveAPIView):
     queryset = Academico.objects.all()
     serializer_class = AcademicoSerializer
-    lookup_field = 'email' 
-    
-
+    lookup_field = 'email'  
 class AcademicoView(viewsets.ModelViewSet):
     queryset = Academico.objects.all()
     serializer_class = AcademicoSerializer
@@ -35,6 +23,8 @@ class AcademicoView(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)
 
     def list(self, request, *args, **kwargs):
+        generator = SchemaGenerator(title='Académicos')
+        schema = generator.get_schema(request=request)
         queryset = self.filter_queryset(self.get_queryset())
         email = self.request.query_params.get('email')
 
@@ -48,7 +38,6 @@ class AcademicoView(viewsets.ModelViewSet):
         
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
-
 class PublicacionesView(viewsets.ModelViewSet):
     queryset = Publicaciones.objects.all()
     serializer_class = PublicacionesSerializer
@@ -78,7 +67,6 @@ class PublicacionesView(viewsets.ModelViewSet):
 
         serializer = PublicacionesSerializer(queryset, many=True)
         return Response(serializer.data)
-
 class ProyectosView(viewsets.ModelViewSet):
     queryset = Proyectos.objects.all()
     serializer_class = ProyectosSerializer

@@ -1,10 +1,7 @@
 from django.urls import include, path
 from rest_framework import routers
 from rest_framework.routers import DefaultRouter
-
-from api import views
-
-from .views import (AcademicoDetailView, AcademicoView, GenerateTokenView,
+from .views import (AcademicoDetailView, AcademicoView,
                     ProyectosView, PublicacionesView)
 
 router = routers.DefaultRouter()
