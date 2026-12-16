@@ -13,7 +13,8 @@ from .serializer import (AcademicoResponseSerializer, AcademicoSerializer,
 class AcademicoDetailView(RetrieveAPIView):
     queryset = Academico.objects.all()
     serializer_class = AcademicoSerializer
-    lookup_field = 'email'  
+    lookup_field = 'email'
+
 class AcademicoView(viewsets.ModelViewSet):
     queryset = Academico.objects.all()
     serializer_class = AcademicoSerializer
@@ -23,8 +24,6 @@ class AcademicoView(viewsets.ModelViewSet):
     permission_classes = (IsAuthenticated,)
 
     def list(self, request, *args, **kwargs):
-        generator = SchemaGenerator(title='Académicos')
-        schema = generator.get_schema(request=request)
         queryset = self.filter_queryset(self.get_queryset())
         email = self.request.query_params.get('email')
 
@@ -38,6 +37,7 @@ class AcademicoView(viewsets.ModelViewSet):
         
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
+
 class PublicacionesView(viewsets.ModelViewSet):
     queryset = Publicaciones.objects.all()
     serializer_class = PublicacionesSerializer
@@ -64,9 +64,9 @@ class PublicacionesView(viewsets.ModelViewSet):
 
     def list(self, request):
         queryset = self.get_queryset()
-
         serializer = PublicacionesSerializer(queryset, many=True)
         return Response(serializer.data)
+
 class ProyectosView(viewsets.ModelViewSet):
     queryset = Proyectos.objects.all()
     serializer_class = ProyectosSerializer
@@ -93,6 +93,5 @@ class ProyectosView(viewsets.ModelViewSet):
 
     def list(self, request):
         queryset = self.get_queryset()
-
         serializer = ProyectosSerializer(queryset, many=True)
         return Response(serializer.data)

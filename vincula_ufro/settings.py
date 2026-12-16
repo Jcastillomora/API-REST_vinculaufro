@@ -1,3 +1,4 @@
+
 """
 Django settings for vincula_ufro project.
 
@@ -20,12 +21,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-=(uf%-*8cl+y@4mi3g^*+@v4=(=2*@&b9su-45^ba(%k9#$u3k'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'clave-desarrollo-local')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['srv-vincula.ufro.cl','200.13.6.135','localhost']
 
 
 # Application definition
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
     'django_filters',
     'api',
     'uritemplate',
+    'import_export',
 ]
 
 MIDDLEWARE = [
@@ -144,3 +146,6 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',]
 }
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://srv-vincula.ufro.cl",
+]
