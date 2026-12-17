@@ -13,3 +13,14 @@ media
 # <django-project-name>/staticfiles/
 
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Django
+
+# Generados en la imagen Docker con collectstatic
+static/
+
+# Datos y respaldos (base SQLite en producción)
+data/
+backups/
+
+# Entornos virtuales
+venv/
+.venv/

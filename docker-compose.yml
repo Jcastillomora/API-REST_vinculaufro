@@ -1,20 +1,25 @@
-version: '3.9'
-
 services:
   web:
     build: .
-    command: python manage.py runserver 0.0.0.0:8000
-    volumes:
-      - .:/API-REST_vinculaufro
-    ports:
-      - "8000:8000"
+    restart: unless-stopped
     env_file:
       - .env
+    environment:
+      SQLITE_PATH: /app/data/db.sqlite3
+      DBBACKUP_DIR: /app/data/backups
+    volumes:
+      # Solo los datos persisten fuera del contenedor; el código va en la imagen.
+      - ./data:/app/data
+    # Solo accesible desde el propio servidor; el tráfico externo entra por Caddy (HTTPS).
+    ports:
+      - "127.0.0.1:8000:8000"
 
   caddy:
     image: caddy:2
     container_name: caddy
     restart: unless-stopped
+    depends_on:
+      - web
     ports:
       - "80:80"
       - "443:443"
