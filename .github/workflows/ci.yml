@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: clave-ci-solo-para-pruebas-0123456789-abcdefghijklmnopqrstuvwxyz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt pip-audit
+      - name: Revisión de configuración de producción
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Migraciones al día
+        run: python manage.py makemigrations --check --dry-run
+      - name: Tests
+        run: python manage.py test api
+      - name: Vulnerabilidades en dependencias
+        run: pip-audit -r requirements.txt
