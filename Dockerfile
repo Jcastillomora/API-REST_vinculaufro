@@ -25,6 +25,8 @@ USER app
 
 EXPOSE 8000
 
+ENTRYPOINT ["sh", "/app/scripts/entrypoint.sh"]
+
 CMD ["gunicorn", "vincula_ufro.wsgi:application", \
      "--bind", "0.0.0.0:8000", \
      "--workers", "3", \

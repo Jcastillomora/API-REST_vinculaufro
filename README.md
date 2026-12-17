@@ -67,6 +67,10 @@ docker compose up -d --build
 docker compose exec web python manage.py migrate
 ```
 
+- `git pull` no toca `db.sqlite3`, porque está en `.gitignore`. La única migración nueva (`0005`) solo amplía dos campos de texto y conserva los datos.
+- Protección: si `data/db.sqlite3` no existe, el contenedor `web` no arranca y lo indica en `docker compose logs web`. Así no se levanta la API con una base vacía. En una instalación desde cero, define `PERMITIR_BD_NUEVA=1` en `.env`.
+- Para volver atrás: `git checkout <commit anterior>` y `mv data/db.sqlite3.antes-de-migrar db.sqlite3`.
+
 Si el dueño de `data/` debe ser otro UID, construye con `docker compose build --build-arg APP_UID=<uid>`.
 
 ### Respaldos

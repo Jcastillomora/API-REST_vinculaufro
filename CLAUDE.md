@@ -12,7 +12,7 @@ Este archivo guía a Claude Code al trabajar en este repositorio.
 
 API REST de **VinculaUFRO** (Universidad de La Frontera) construida con Django 5.2 LTS y Django REST Framework. Expone datos de académicos, publicaciones y proyectos para que sistemas externos los **lean** mediante autenticación por token. La API es de solo lectura: los datos se cargan desde el admin, importando archivos CSV o Excel con django-import-export.
 
-- Dominio de producción: `srv-vincula.ufro.cl`
+- Instancia de producción: https://srv-vincula.ufro.cl/api/v1/ (dominio `srv-vincula.ufro.cl`). Tiene una base de datos con muchos registros reales: nunca la sobrescribas ni la borres, y respáldala antes de cualquier despliegue.
 - Base de datos: SQLite. En Docker está en `./data/db.sqlite3`; la ruta se define con `SQLITE_PATH`.
 - Python 3.11 (imagen `python:3.11-slim`)
 
