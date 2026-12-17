@@ -53,7 +53,9 @@ Tests: `python manage.py test api`
 2. `docker-compose up -d --build`
 3. `docker-compose exec web python manage.py migrate`
 
-El servicio `web` corre con gunicorn como usuario sin privilegios. Caddy recibe el tráfico en los puertos 80 y 443, gestiona HTTPS y reenvía a `web:8000`. El puerto 8000 solo es accesible desde el propio servidor.
+El servicio `web` corre con gunicorn como usuario sin privilegios. Caddy recibe el tráfico en los puertos 80 y 443, gestiona HTTPS y reenvía a `web:8000`. Por defecto, el puerto 8000 solo es accesible desde el propio servidor.
+
+**Transición del puerto 8000:** hay sistemas externos que llaman directamente a `http://<servidor>:8000`. Mientras se migran a `https://srv-vincula.ufro.cl`, agrega `WEB_PUERTO=8000` al `.env` para mantener el puerto abierto. Para saber quién lo usa, revisa `docker-compose logs web`: gunicorn registra la IP de cada petición. Las IPs `172.x` son de Caddy (HTTPS); cualquier otra IP entró directo por el puerto 8000. Cuando ya no aparezcan IPs externas, quita la línea del `.env` y ejecuta `docker-compose down && docker-compose up -d`.
 
 La base SQLite vive en `./data/db.sqlite3`, montada en el contenedor como `/app/data`.
 
