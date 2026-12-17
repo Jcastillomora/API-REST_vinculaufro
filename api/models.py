@@ -28,7 +28,7 @@ class Academico(models.Model):
     
 class Publicaciones(models.Model):
     identificador_publicacion = models.CharField(max_length=20, primary_key=True, verbose_name='identificador publicación')    
-    identificadores_internos_autores = models.CharField(max_length=8, verbose_name='identificadores internos autores')
+    identificadores_internos_autores = models.CharField(max_length=500, verbose_name='identificadores internos autores')
     titulo = models.CharField(max_length=200, verbose_name='título')
     abstract = models.CharField(max_length=1000, null=True, verbose_name='abstract')
     keywords = models.CharField(max_length=200, verbose_name='keywords')
@@ -39,7 +39,7 @@ class Publicaciones(models.Model):
 
 class Proyectos(models.Model):
     identificador_interno = models.CharField(max_length=8, primary_key=True, verbose_name='identificador interno')
-    identificador_interno_autores = models.CharField(max_length=8, verbose_name='identificador interno autores')
+    identificador_interno_autores = models.CharField(max_length=500, verbose_name='identificador interno autores')
     titulo = models.CharField(max_length=200, verbose_name='título')
     abstract = models.CharField(max_length=500, null=True, verbose_name='abstract')
     keywords = models.CharField(max_length=200, verbose_name='keywords')
