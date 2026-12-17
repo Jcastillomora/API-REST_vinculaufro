@@ -46,6 +46,8 @@ Tests: `python manage.py test api`
 ## Despliegue (Docker)
 
 > El servidor de producción usa `docker-compose` (v1, con guion). Si tu equipo tiene Compose v2, los mismos comandos se escriben `docker compose`.
+>
+> **Importante con docker-compose 1.29.2 y Docker Engine 25 o superior:** `docker-compose up -d --build` falla con `KeyError: 'ContainerConfig'` si el contenedor ya existe. Para actualizar, ejecuta siempre `docker-compose down` antes de `up`, o elimina solo el servicio web con `docker-compose rm -sf web`. La solución definitiva es instalar Compose v2 (`sudo apt install docker-compose-v2`) y usar `docker compose`.
 
 1. Copia `.env.example` a `.env` y define `SECRET_KEY`.
 2. `docker-compose up -d --build`
