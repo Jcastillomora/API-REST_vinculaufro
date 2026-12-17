@@ -13,9 +13,11 @@ services:
     volumes:
       # Solo los datos persisten fuera del contenedor; el código va en la imagen.
       - ./data:/app/data
-    # Solo accesible desde el propio servidor; el tráfico externo entra por Caddy (HTTPS).
+    # Por defecto solo es accesible desde el propio servidor; el tráfico externo entra por Caddy (HTTPS).
+    # Transición: con WEB_PUERTO=8000 en .env el puerto queda abierto a la red, para los
+    # sistemas que aún usan http://<servidor>:8000. Quitar esa línea cuando todos usen HTTPS.
     ports:
-      - "127.0.0.1:8000:8000"
+      - "${WEB_PUERTO:-127.0.0.1:8000}:8000"
 
   caddy:
     image: caddy:2
