@@ -1,0 +1,2 @@
+# Los scripts de shell siempre con fin de línea LF (se ejecutan en Linux/Docker)
+*.sh text eol=lf
