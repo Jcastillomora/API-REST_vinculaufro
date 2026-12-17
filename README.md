@@ -45,9 +45,11 @@ Tests: `python manage.py test api`
 
 ## Despliegue (Docker)
 
+> El servidor de producción usa `docker-compose` (v1, con guion). Si tu equipo tiene Compose v2, los mismos comandos se escriben `docker compose`.
+
 1. Copia `.env.example` a `.env` y define `SECRET_KEY`.
-2. `docker compose up -d --build`
-3. `docker compose exec web python manage.py migrate`
+2. `docker-compose up -d --build`
+3. `docker-compose exec web python manage.py migrate`
 
 El servicio `web` corre con gunicorn como usuario sin privilegios. Caddy recibe el tráfico en los puertos 80 y 443, gestiona HTTPS y reenvía a `web:8000`. El puerto 8000 solo es accesible desde el propio servidor.
 
@@ -58,20 +60,20 @@ La base SQLite vive en `./data/db.sqlite3`, montada en el contenedor como `/app/
 Antes, la base estaba en la raíz del proyecto y el código se montaba como volumen. Para actualizar un servidor existente:
 
 ```bash
-docker compose down
+docker-compose down
 mkdir -p data/backups
 cp db.sqlite3 data/db.sqlite3.antes-de-migrar   # copia de seguridad
 mv db.sqlite3 data/db.sqlite3
 sudo chown -R 1000:1000 data                    # UID del usuario 'app' en el contenedor
-docker compose up -d --build
-docker compose exec web python manage.py migrate
+docker-compose up -d --build
+docker-compose exec web python manage.py migrate
 ```
 
 - `git pull` no toca `db.sqlite3`, porque está en `.gitignore`. La única migración nueva (`0005`) solo amplía dos campos de texto y conserva los datos.
-- Protección: si `data/db.sqlite3` no existe, el contenedor `web` no arranca y lo indica en `docker compose logs web`. Así no se levanta la API con una base vacía. En una instalación desde cero, define `PERMITIR_BD_NUEVA=1` en `.env`.
+- Protección: si `data/db.sqlite3` no existe, el contenedor `web` no arranca y lo indica en `docker-compose logs web`. Así no se levanta la API con una base vacía. En una instalación desde cero, define `PERMITIR_BD_NUEVA=1` en `.env`.
 - Para volver atrás: `git checkout <commit anterior>` y `mv data/db.sqlite3.antes-de-migrar db.sqlite3`.
 
-Si el dueño de `data/` debe ser otro UID, construye con `docker compose build --build-arg APP_UID=<uid>`.
+Si el dueño de `data/` debe ser otro UID, construye con `docker-compose build --build-arg APP_UID=<uid>`.
 
 ### Respaldos
 
@@ -81,6 +83,6 @@ Si el dueño de `data/` debe ser otro UID, construye con `docker compose build -
 0 3 * * * /ruta/al/proyecto/scripts/respaldo.sh >> /var/log/vincula-respaldo.log 2>&1
 ```
 
-Para restaurar: `docker compose exec web python manage.py dbrestore`.
+Para restaurar: `docker-compose exec web python manage.py dbrestore`.
 
 Copia también `data/backups` fuera del servidor periódicamente.

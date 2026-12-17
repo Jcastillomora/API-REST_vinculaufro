@@ -8,4 +8,10 @@
 # Recomendado: copiar además ./data/backups a otro servidor o almacenamiento externo.
 set -eu
 cd "$(dirname "$0")/.."
-docker compose exec -T web python manage.py dbbackup --clean
+# Usa "docker compose" (v2) si existe; si no, "docker-compose" (v1, el del servidor actual).
+if docker compose version >/dev/null 2>&1; then
+    COMPOSE="docker compose"
+else
+    COMPOSE="docker-compose"
+fi
+$COMPOSE exec -T web python manage.py dbbackup --clean

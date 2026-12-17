@@ -61,10 +61,10 @@ python manage.py check --deploy          # revisión de seguridad
 python manage.py drf_create_token <usuario>
 python manage.py dbbackup                # respaldo manual
 
-# Docker
-docker compose up -d --build
-docker compose logs -f web
-docker compose exec web python manage.py migrate
+# Docker (en el servidor es docker-compose v1, con guion; en local puede ser `docker compose`)
+docker-compose up -d --build
+docker-compose logs -f web
+docker-compose exec web python manage.py migrate
 ```
 
 ## Despliegue
