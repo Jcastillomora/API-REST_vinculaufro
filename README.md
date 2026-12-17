@@ -1,3 +1,82 @@
-# API-REST_vinculaufro
+# API REST VinculaUFRO
 
-Proyecto desarrollado con Django API Rest Framework.
+API de **solo lectura** de la Universidad de La Frontera que expone datos de académicos, publicaciones y proyectos a sistemas externos. Está construida con Django 5.2 LTS y Django REST Framework. Los datos se cargan desde el admin de Django, importando archivos CSV o Excel.
+
+## Endpoints
+
+Todos requieren autenticación con la cabecera `Authorization: Token <token>`.
+
+| Ruta | Descripción |
+|------|-------------|
+| `GET /api/v1/academicos/` | Lista de académicos. Con `?email=` devuelve un solo objeto sin el campo `email` (404 si no existe) |
+| `GET /api/v1/academicos/<identificador>/` | Detalle por identificador |
+| `GET /api/v1/academico/<email>/` | Detalle por email |
+| `GET /api/v1/publicaciones/` | Lista de publicaciones |
+| `GET /api/v1/proyectos/` | Lista de proyectos |
+| `POST /api-token-auth/` | Obtiene el token enviando `username` y `password` |
+| `GET /docs/` | Documentación interactiva (Swagger, OpenAPI 3) |
+| `GET /api/schema/` | Esquema OpenAPI 3 en YAML |
+
+**Filtros por fecha** (publicaciones y proyectos): `?fecha_actualizacion__gte=AAAA-MM-DD` y `?fecha_actualizacion__lte=AAAA-MM-DD`. Si la fecha no es válida, la API responde 400.
+
+**Paginación opcional**: sin parámetros, las listas se devuelven completas. Con `?limit=100&offset=0` se devuelve `{count, next, previous, results}`.
+
+**Límites de uso**: 5000 peticiones por hora por token y 30 por minuto sin autenticar. Se configuran con `THROTTLE_USER` y `THROTTLE_ANON`.
+
+Ejemplo:
+
+```bash
+curl -H "Authorization: Token <token>" \
+  "https://srv-vincula.ufro.cl/api/v1/publicaciones/?fecha_actualizacion__gte=2026-01-01"
+```
+
+## Desarrollo local
+
+```bash
+python -m venv venv && source venv/bin/activate   # en Windows: venv\Scripts\activate
+pip install -r requirements.txt
+export DEBUG=True                                  # en PowerShell: $env:DEBUG="True"
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Tests: `python manage.py test api`
+
+## Despliegue (Docker)
+
+1. Copia `.env.example` a `.env` y define `SECRET_KEY`.
+2. `docker compose up -d --build`
+3. `docker compose exec web python manage.py migrate`
+
+El servicio `web` corre con gunicorn como usuario sin privilegios. Caddy recibe el tráfico en los puertos 80 y 443, gestiona HTTPS y reenvía a `web:8000`. El puerto 8000 solo es accesible desde el propio servidor.
+
+La base SQLite vive en `./data/db.sqlite3`, montada en el contenedor como `/app/data`.
+
+### Migración desde el despliegue anterior
+
+Antes, la base estaba en la raíz del proyecto y el código se montaba como volumen. Para actualizar un servidor existente:
+
+```bash
+docker compose down
+mkdir -p data/backups
+cp db.sqlite3 data/db.sqlite3.antes-de-migrar   # copia de seguridad
+mv db.sqlite3 data/db.sqlite3
+sudo chown -R 1000:1000 data                    # UID del usuario 'app' en el contenedor
+docker compose up -d --build
+docker compose exec web python manage.py migrate
+```
+
+Si el dueño de `data/` debe ser otro UID, construye con `docker compose build --build-arg APP_UID=<uid>`.
+
+### Respaldos
+
+`scripts/respaldo.sh` ejecuta `python manage.py dbbackup --clean`. Guarda los respaldos en `./data/backups` y conserva los últimos 30. Para programarlo, agrega esta línea al crontab del servidor:
+
+```
+0 3 * * * /ruta/al/proyecto/scripts/respaldo.sh >> /var/log/vincula-respaldo.log 2>&1
+```
+
+Para restaurar: `docker compose exec web python manage.py dbrestore`.
+
+Copia también `data/backups` fuera del servidor periódicamente.
